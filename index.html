@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>Daily Goals</title>
+<meta name="theme-color" content="#0f172a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Goals" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <h1 id="dateHeading">Today</h1>
+    <button id="accountBtn" class="icon-btn" aria-label="Account">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg>
+    </button>
+  </header>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab-btn active" data-tab="today">Today</button>
+    <button class="tab-btn" data-tab="history">History</button>
+    <button class="tab-btn" data-tab="goals">Goals</button>
+  </nav>
+
+  <main id="views">
+
+    <section id="view-today" class="view active">
+      <div class="card weight-card">
+        <div class="weight-row">
+          <label for="weightInput">Weight</label>
+          <div class="weight-input-wrap">
+            <input type="number" inputmode="decimal" step="0.1" id="weightInput" placeholder="—" />
+            <span id="weightUnit">lbs</span>
+          </div>
+        </div>
+        <div class="weight-row bp-row">
+          <label for="bpSysInput">Blood Pressure</label>
+          <div class="bp-input-wrap">
+            <input type="number" inputmode="numeric" id="bpSysInput" placeholder="Sys" />
+            <span class="bp-sep">/</span>
+            <input type="number" inputmode="numeric" id="bpDiaInput" placeholder="Dia" />
+          </div>
+        </div>
+      </div>
+
+      <div id="goalsList" class="goals-list"></div>
+
+      <div class="card notes-card">
+        <label for="notesInput" class="section-title">Notes</label>
+        <textarea id="notesInput" rows="3" placeholder="Anything else about today…"></textarea>
+      </div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <p>No goals yet.</p>
+        <button class="primary-btn" id="emptyAddGoalBtn">Add your first goal</button>
+      </div>
+    </section>
+
+    <section id="view-history" class="view">
+      <div class="card">
+        <h2 class="section-title">Weight trend</h2>
+        <div id="weightChart" class="chart-wrap"></div>
+      </div>
+      <div class="card">
+        <h2 class="section-title">Blood pressure trend</h2>
+        <div id="bpChart" class="chart-wrap"></div>
+      </div>
+      <div class="card">
+        <h2 class="section-title">Daily Tracker</h2>
+        <div id="yesChart" class="chart-wrap"></div>
+      </div>
+      <div class="card">
+        <h2 class="section-title">Recent days</h2>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+    <section id="view-goals" class="view">
+      <div id="goalsManageList" class="goals-manage-list"></div>
+      <button class="primary-btn full-width" id="addGoalBtn">+ Add Goal</button>
+
+      <div class="card sync-card">
+        <h2 class="section-title">Google Sheets Sync</h2>
+        <p id="syncStatus" class="sync-status">Not connected</p>
+        <div class="field">
+          <label for="clientIdInput">OAuth Client ID</label>
+          <input type="text" id="clientIdInput" placeholder="xxxx.apps.googleusercontent.com" />
+        </div>
+        <div class="field">
+          <label for="sheetIdInput">Spreadsheet ID</label>
+          <input type="text" id="sheetIdInput" placeholder="from the sheet's URL" />
+        </div>
+        <div class="field">
+          <label for="tabNameInput">Tab name</label>
+          <input type="text" id="tabNameInput" placeholder="2026 Daily Tracker" />
+        </div>
+        <button class="secondary-btn full-width" id="saveConfigBtn">Save</button>
+        <button class="primary-btn full-width" id="connectBtn">Connect Google Account</button>
+        <a id="openSheetLink" class="open-sheet-link hidden" target="_blank" rel="noopener">Open spreadsheet ↗</a>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Goal editor modal -->
+<div id="goalModal" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 id="goalModalTitle">Add Goal</h2>
+    <div class="field">
+      <label for="goalLabelInput">Name</label>
+      <input type="text" id="goalLabelInput" placeholder="e.g. Drink water" />
+    </div>
+    <div class="field">
+      <label>Type</label>
+      <div class="segmented" id="goalTypeSegmented">
+        <button type="button" class="seg-btn active" data-type="bool">Yes / No</button>
+        <button type="button" class="seg-btn" data-type="number">Numeric</button>
+      </div>
+    </div>
+    <div class="field number-fields hidden" id="numberFields">
+      <label for="goalTargetInput">Daily target</label>
+      <input type="number" id="goalTargetInput" placeholder="8" />
+      <label for="goalUnitInput">Unit</label>
+      <input type="text" id="goalUnitInput" placeholder="glasses" />
+    </div>
+    <div class="modal-actions">
+      <button class="text-btn danger hidden" id="deleteGoalBtn">Delete</button>
+      <div class="modal-actions-right">
+        <button class="text-btn" id="cancelGoalBtn">Cancel</button>
+        <button class="primary-btn" id="saveGoalBtn">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="app.js"></script>
+</body>
+</html>
